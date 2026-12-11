@@ -5,6 +5,18 @@ is the allocation-conscious, explicit subset shared by Rust Tokio `mpsc` and
 Go buffered channels: producers receive backpressure when capacity is full,
 and consumers remove values in insertion order.
 
+## Capabilities
+
+Install `tigr-queue` with `daomai install tigr-queue` and import `queue`. There are no external module dependencies. The release declares Windows x64 and Linux x64.
+
+| Task | Public API | Source |
+| --- | --- | --- |
+| Queue strings in insertion order with a fixed maximum capacity | `Queue(capacity)`, `push`, `pop` | `queue.tg` |
+| Detect backpressure or inspect queue occupancy | `push`, `size`, `is_full`, `is_empty` | `queue.tg` |
+| Discard queued work while retaining capacity | `clear` | `queue.tg` |
+
+Use this queue in single-threaded cooperative code. If empty strings are valid items, check `is_empty()` before `pop()` because an empty queue returns the same string.
+
 ## Import
 
 Run `daomai install tigr-queue` in your application project. The distribution exposes `queue.tg` as `queue` and has no runtime module dependencies. Save this as `app.tg` and run `daomai run app.tg`.
