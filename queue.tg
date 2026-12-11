@@ -1,0 +1,57 @@
+"""Bounded FIFO queue for cooperative workers.
+
+The API follows the useful common subset of Tokio mpsc and Go buffered
+channels: bounded capacity, non-blocking push/pop, and explicit state checks.
+It is deliberately single-threaded until Tigr exposes a portable channel
+primitive; callers can use it to model backpressure without unbounded memory.
+"""
+
+
+class Queue:
+    capacity: int
+    values: list[str]
+    head: int
+
+    def __init__(self, capacity: int) -> None:
+        if capacity <= 0:
+            raise ValueError("queue capacity must be positive")
+        self.capacity = capacity
+        self.values = []
+        self.head = 0
+
+    def size(self) -> int:
+        """Return the number of queued values."""
+        return len(self.values) - self.head
+
+    def is_empty(self) -> bool:
+        """Return true when no value is waiting."""
+        return self.size() == 0
+
+    def is_full(self) -> bool:
+        """Return true when the queue has reached its configured bound."""
+        return self.size() >= self.capacity
+
+    def push(self, value: str) -> bool:
+        """Append one value, returning false instead of growing past capacity."""
+        if self.is_full():
+            return False
+        self.values.append(value)
+        return True
+
+    def pop(self) -> str:
+        """Remove and return the oldest value, or an empty string when empty."""
+        if self.is_empty():
+            return ""
+        value = self.values[self.head]
+        self.head += 1
+        # Amortize compaction so pop remains cheap while retained storage stays
+        # bounded when a long snapshot alternates push and pop operations.
+        if self.head >= 32 and self.head * 2 >= len(self.values):
+            self.values = self.values[self.head:]
+            self.head = 0
+        return value
+
+    def clear(self) -> None:
+        """Discard queued values and retain the capacity."""
+        self.values = []
+        self.head = 0

@@ -1,0 +1,18 @@
+from queue import Queue
+
+print("tigr-queue smoke test")
+q = Queue(2)
+assert q.is_empty()
+assert q.push("first")
+assert q.push("second")
+assert not q.push("third")
+assert q.is_full()
+assert q.pop() == "first"
+assert q.pop() == "second"
+assert q.pop() == ""
+assert q.is_empty()
+q.push("reset")
+q.clear()
+assert q.size() == 0
+print("bounded FIFO/backpressure/clear: PASS")
+print("ALL SMOKE TESTS PASSED")

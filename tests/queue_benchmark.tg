@@ -1,0 +1,12 @@
+from queue import Queue
+
+q = Queue(64)
+i = 0
+while i < 100000:
+    if q.is_full():
+        q.pop()
+    q.push("work")
+    i += 1
+while not q.is_empty():
+    q.pop()
+print("100000 bounded enqueue/dequeue operations: PASS")
